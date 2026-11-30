@@ -18,11 +18,11 @@
      Variabelnavnene er bevaret (--gold = accent osv.), så eksisterende regler og JS-skabeloner følger med. */
   color-scheme:light dark;
   --bg:#f5f5f7;--surf:#ffffff;--surf2:#f2f2f7;--surf3:#e5e5ea;--surf4:#d1d1d6;
-  /* Dæmpet guld — mørkere i lyst tema af hensyn til kontrast på hvid */
-  --gold:#9a763a;--gold-l:#b38d50;--gold-d:#cdb489;--gold-xs:rgba(154,118,58,.08);
-  --acc-rgb:154,118,58;--on-accent:#ffffff;
-  --txt:#1d1d1f;--muted:#6e6e73;--dim:#8e8e93;--fg:var(--txt);--fg-rgb:0,0,0;
-  --bdr:rgba(0,0,0,.08);--bdr-g:rgba(154,118,58,.22);--bdr-strong:rgba(154,118,58,.4);
+  /* Dæmpet guld — mørkere i lyst tema: #866630 giver 5,3:1 på hvid og 4,8:1 på #f2f2f7 (WCAG AA) */
+  --gold:#866630;--gold-l:#9a763a;--gold-d:#cdb489;--gold-xs:rgba(134,102,48,.08);
+  --acc-rgb:134,102,48;--on-accent:#ffffff;
+  --txt:#1d1d1f;--muted:#6a6a6f;--dim:#6e6e73;--fg:var(--txt);--fg-rgb:0,0,0;
+  --bdr:rgba(0,0,0,.08);--bdr-g:rgba(134,102,48,.22);--bdr-strong:rgba(134,102,48,.4);
   --green:#248a3d;--red:#c4372b;--blue:#0a64c2;
   --green-rgb:36,138,61;--red-rgb:196,55,43;--blue-rgb:10,100,194;
   --r:12px;--r2:18px;--r3:22px;
@@ -40,7 +40,7 @@
     --bg:#000000;--surf:#1c1c1e;--surf2:#2c2c2e;--surf3:#3a3a3c;--surf4:#48484a;
     --gold:#c9a961;--gold-l:#dcbf7d;--gold-d:#8c7438;--gold-xs:rgba(201,169,97,.08);
     --acc-rgb:201,169,97;--on-accent:#1d1d1f;
-    --txt:#f5f5f7;--muted:#98989d;--dim:#6e6e73;--fg-rgb:255,255,255;
+    --txt:#f5f5f7;--muted:#98989d;--dim:#8e8e93;--fg-rgb:255,255,255;
     --bdr:rgba(255,255,255,.1);--bdr-g:rgba(201,169,97,.25);--bdr-strong:rgba(201,169,97,.42);
     --green:#4cc46a;--red:#ff6961;--blue:#64a8ff;
     --green-rgb:76,196,106;--red-rgb:255,105,97;--blue-rgb:100,168,255;
@@ -378,6 +378,21 @@ body{font-family:var(--sans);font-size:16px;line-height:1.5;letter-spacing:-.011
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Guld er forbeholdt handlinger, aktiv navigation, fremskridt og status — tal, labels og ikoner er neutrale */
+.nav-item:not(.active) svg{color:var(--muted)}
+/* Reduceret gennemsigtighed: frostet glas bliver til en massiv flade */
+@media(prefers-reduced-transparency:reduce){
+  :root{--glass:var(--surf)}
+  .top-bar,#bottom-nav,.modal-ov,.sb-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+/* Øget kontrast: tydeligere kanter og mørkere sekundær tekst */
+@media(prefers-contrast:more){
+  :root{--bdr:rgba(var(--fg-rgb),.3);--muted:var(--txt);--dim:var(--txt)}
+  .card,.btn-outline,.input{border-color:var(--bdr)!important}
+}
+.sb-stat-v,.cc-stat-v,.calc-val .v{color:var(--txt)}
+.calc-panel h3{color:var(--txt)}
 </style>
 </head>
 <body>
@@ -433,7 +448,7 @@ body{font-family:var(--sans);font-size:16px;line-height:1.5;letter-spacing:-.011
         <div class="sb-stat-l">Afventer</div>
       </div>
       <div class="sb-stat" style="grid-column:1/-1">
-        <div class="sb-stat-v" id="st-unread" style="color:var(--gold)">0</div>
+        <div class="sb-stat-v" id="st-unread">0</div>
         <div class="sb-stat-l">Ulæste beskeder</div>
       </div>
     </div>
@@ -1874,7 +1889,7 @@ function renderClientList() {
       <div class="client-card" onclick="openClient('${c.id}')">
         <div class="cc-top">
           <div class="cc-avatar" style="position:relative">${initials}
-            ${unreadByClient[c.id] ? `<span style="position:absolute;top:-4px;right:-4px;background:var(--gold);color:var(--on-accent);border-radius:10px;min-width:16px;height:16px;font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--surf)">${unreadByClient[c.id]}</span>` : ''}
+            ${unreadByClient[c.id] ? `<span style="position:absolute;top:-4px;right:-4px;background:var(--gold);color:var(--on-accent);border-radius:10px;min-width:16px;height:16px;font-size:.6875rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--surf)">${unreadByClient[c.id]}</span>` : ''}
           </div>
           <div style="flex:1;min-width:0">
             <div class="cc-name">${escHtml(name)}</div>
@@ -2702,7 +2717,7 @@ function planSummaryCell(label, val, target, unit, tol) {
   const sign = diff > 0 ? '+' : '';
   const diffTxt = target > 0 ? `${sign}${diff} ${unit} vs. mål` : 'intet mål sat';
   return `<div style="flex:1;min-width:104px;text-align:center;padding:6px 4px">
-    <div style="font-size:.58rem;letter-spacing:0;color:var(--muted);font-weight:700;margin-bottom:4px">${label}</div>
+    <div style="font-size:.6875rem;letter-spacing:0;color:var(--muted);font-weight:700;margin-bottom:4px">${label}</div>
     <div style="font-family:var(--serif);font-size:1.2rem;font-weight:600;color:var(--gold);line-height:1">${val}<span style="font-size:.68rem;color:var(--muted);font-family:inherit"> / ${target || 0}${unit}</span></div>
     <div style="font-size:.68rem;font-weight:600;color:var(--muted);margin-top:3px">${diffTxt}</div>
   </div>`;
@@ -2965,7 +2980,7 @@ function renderTilskudTab() {
     <div class="card" style="margin-bottom:16px">
       <div style="font-size:.9rem;font-weight:700;margin-bottom:6px">💊 Kosttilskud til ${escHtml(navn)}</div>
       <p style="color:var(--muted);font-size:.82rem;line-height:1.5;margin-bottom:14px">Tilføj de tilskud klienten skal tage. Brug hurtig-knapperne til de mest almindelige, eller tilføj dine egne. Klienten ser listen under sin "Kosttilskud"-fane.</p>
-      <div style="font-size:.62rem;letter-spacing:0;color:var(--muted);font-weight:700;margin-bottom:8px">Hurtig-tilføj fra bank</div>
+      <div style="font-size:.6875rem;letter-spacing:0;color:var(--muted);font-weight:700;margin-bottom:8px">Hurtig-tilføj fra bank</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
         ${allSupps().map((s,i)=>`<button class="btn btn-outline btn-sm" onclick="addStdSupp(${i})">+ ${escHtml(s.name)}</button>`).join('')}
       </div>
