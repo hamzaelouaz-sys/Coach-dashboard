@@ -2,42 +2,68 @@
 <html lang="da">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <title>Hamza El – Det Skarpe Liv | Coach</title>
 <!-- Pinnede versioner (ikke @2/@4) så en ny CDN-udgivelse aldrig kan knække dashboardet uden at vi selv har ændret noget -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  /* Det Skarpe Liv — fælles designsystem (delt med landingpage + klientportal) */
-  --bg:#0a0a0a;--surf:#111111;--surf2:#171717;--surf3:#202020;--surf4:#2a2a2a;
-  --gold:#c9a961;--gold-l:#e4c97e;--gold-d:#8c7438;--gold-xs:rgba(201,169,97,.06);
-  --txt:#f2ece0;--muted:#9a9184;--dim:#625b4e;
-  --bdr:rgba(255,255,255,.08);--bdr-g:rgba(201,169,97,.18);
-  --green:#7FA98B;--red:#C97B6B;--blue:#8CA3C7;
-  --r:3px;--r2:4px;--trans:.18s ease;
-  --serif:'Cormorant Garamond','Georgia',serif;
+  /* Det Skarpe Liv — Apple-inspireret designsystem. Lyst tema som standard, mørkt via prefers-color-scheme.
+     Variabelnavnene er bevaret (--gold = accent osv.), så eksisterende regler og JS-skabeloner følger med. */
+  color-scheme:light dark;
+  --bg:#f5f5f7;--surf:#ffffff;--surf2:#f2f2f7;--surf3:#e5e5ea;--surf4:#d1d1d6;
+  /* Dæmpet guld — mørkere i lyst tema af hensyn til kontrast på hvid */
+  --gold:#9a763a;--gold-l:#b38d50;--gold-d:#cdb489;--gold-xs:rgba(154,118,58,.08);
+  --acc-rgb:154,118,58;--on-accent:#ffffff;
+  --txt:#1d1d1f;--muted:#6e6e73;--dim:#8e8e93;--fg:var(--txt);--fg-rgb:0,0,0;
+  --bdr:rgba(0,0,0,.08);--bdr-g:rgba(154,118,58,.22);--bdr-strong:rgba(154,118,58,.4);
+  --green:#248a3d;--red:#c4372b;--blue:#0a64c2;
+  --green-rgb:36,138,61;--red-rgb:196,55,43;--blue-rgb:10,100,194;
+  --r:12px;--r2:18px;--r3:22px;
+  --sh:0 24px 60px rgba(0,0,0,.14);
+  --sh-card:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);
+  --sh-hover:0 2px 4px rgba(0,0,0,.05),0 12px 32px rgba(0,0,0,.08);
+  --glass:rgba(255,255,255,.72);--overlay:rgba(0,0,0,.32);
+  --ease:cubic-bezier(.25,.1,.25,1);
+  --trans:.25s var(--ease);
+  --sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI Variable Text','Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+  --serif:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI Variable Display','Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#000000;--surf:#1c1c1e;--surf2:#2c2c2e;--surf3:#3a3a3c;--surf4:#48484a;
+    --gold:#c9a961;--gold-l:#dcbf7d;--gold-d:#8c7438;--gold-xs:rgba(201,169,97,.08);
+    --acc-rgb:201,169,97;--on-accent:#1d1d1f;
+    --txt:#f5f5f7;--muted:#98989d;--dim:#6e6e73;--fg-rgb:255,255,255;
+    --bdr:rgba(255,255,255,.1);--bdr-g:rgba(201,169,97,.25);--bdr-strong:rgba(201,169,97,.42);
+    --green:#4cc46a;--red:#ff6961;--blue:#64a8ff;
+    --green-rgb:76,196,106;--red-rgb:255,105,97;--blue-rgb:100,168,255;
+    --sh:0 24px 60px rgba(0,0,0,.6);
+    --sh-card:none;--sh-hover:none;
+    --glass:rgba(22,22,24,.72);--overlay:rgba(0,0,0,.6);
+  }
 }
 body{background:var(--bg);color:var(--txt);font-family:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.6;min-height:100vh}
 ::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:var(--surf)}::-webkit-scrollbar-thumb{background:var(--gold-d);border-radius:3px}
 .hidden{display:none!important}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 18px;border:none;border-radius:var(--r);font-size:.88rem;font-weight:600;cursor:pointer;transition:all var(--trans);font-family:inherit;white-space:nowrap}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.btn-gold{background:var(--gold);color:#0a0a0a}
+.btn-gold{background:var(--gold);color:var(--on-accent)}
 .btn-gold:not(:disabled):hover{background:var(--gold-l)}
 .btn-outline{background:transparent;border:1px solid var(--bdr);color:var(--txt)}
 .btn-outline:hover{border-color:var(--gold);color:var(--gold)}
 .btn-ghost{background:transparent;border:none;color:var(--muted)}
 .btn-ghost:hover{color:var(--txt)}
-.btn-danger{background:rgba(224,82,82,.15);border:1px solid rgba(224,82,82,.3);color:var(--red)}
-.btn-danger:hover{background:rgba(224,82,82,.25)}
-.btn-success{background:rgba(76,175,125,.15);border:1px solid rgba(76,175,125,.3);color:var(--green)}
-.btn-success:hover{background:rgba(76,175,125,.25)}
+.btn-danger{background:rgba(var(--red-rgb),.15);border:1px solid rgba(var(--red-rgb),.3);color:var(--red)}
+.btn-danger:hover{background:rgba(var(--red-rgb),.25)}
+.btn-success{background:rgba(var(--green-rgb),.15);border:1px solid rgba(var(--green-rgb),.3);color:var(--green)}
+.btn-success:hover{background:rgba(var(--green-rgb),.25)}
 .btn-sm{padding:6px 13px;font-size:.8rem}
 .btn-lg{padding:13px 26px;font-size:.95rem}
 .btn-full{width:100%}
@@ -45,29 +71,29 @@ body{background:var(--bg);color:var(--txt);font-family:'Manrope',system-ui,-appl
 .input:focus{border-color:var(--gold)}
 .input::placeholder{color:var(--dim)}
 select.input{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
-.label{display:block;font-size:.75rem;color:var(--muted);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.label{display:block;font-size:.75rem;color:var(--muted);margin-bottom:6px;font-weight:600;letter-spacing:0}
 .form-group{margin-bottom:14px}
 .card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:20px}
 .card-g{border-color:var(--bdr-g)}
 .badge{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:3px 11px;font-size:.75rem;font-weight:600}
-.badge-pending{background:rgba(91,141,238,.12);border:1px solid rgba(91,141,238,.3);color:var(--blue)}
-.badge-active{background:rgba(76,175,125,.12);border:1px solid rgba(76,175,125,.3);color:var(--green)}
-.badge-gold{background:rgba(201,169,97,.12);border:1px solid var(--bdr-g);color:var(--gold)}
+.badge-pending{background:rgba(var(--blue-rgb),.12);border:1px solid rgba(var(--blue-rgb),.3);color:var(--blue)}
+.badge-active{background:rgba(var(--green-rgb),.12);border:1px solid rgba(var(--green-rgb),.3);color:var(--green)}
+.badge-gold{background:rgba(var(--acc-rgb),.12);border:1px solid var(--bdr-g);color:var(--gold)}
 /* ── AUTH ── */
-#auth-page{display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(ellipse at 50% 25%,rgba(201,169,97,.07) 0%,transparent 65%)}
+#auth-page{display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(ellipse at 50% 25%,rgba(var(--acc-rgb),.07) 0%,transparent 65%)}
 .auth-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:48px 40px;width:100%;max-width:420px}
 .auth-logo{text-align:center;margin-bottom:36px}
-.auth-logo .mark{width:56px;height:56px;background:transparent;border:1px solid var(--gold);border-radius:0;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-style:italic;font-weight:500;font-size:1.5rem;color:var(--gold)}
+.auth-logo .mark{width:56px;height:56px;background:transparent;border:1px solid var(--gold);border-radius:0;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:500;font-size:1.5rem;color:var(--gold)}
 .auth-logo h1{font-family:var(--serif);font-size:1.6rem;font-weight:500;color:var(--txt)}
-.auth-logo p{color:var(--muted);font-size:.72rem;margin-top:6px;letter-spacing:.22em;text-transform:uppercase;font-weight:600}
-.msg-err{background:rgba(224,82,82,.1);border:1px solid rgba(224,82,82,.3);border-radius:var(--r);padding:10px 14px;color:var(--red);font-size:.84rem;margin-bottom:14px;display:none}
+.auth-logo p{color:var(--muted);font-size:.72rem;margin-top:6px;letter-spacing:0;font-weight:600}
+.msg-err{background:rgba(var(--red-rgb),.1);border:1px solid rgba(var(--red-rgb),.3);border-radius:var(--r);padding:10px 14px;color:var(--red);font-size:.84rem;margin-bottom:14px;display:none}
 /* ── LAYOUT ── */
 #coach-app{display:flex;min-height:100vh}
 #sidebar{width:260px;background:var(--surf);border-right:1px solid var(--bdr);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow-y:auto}
 .sb-logo{padding:20px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:11px}
-.sb-mark{width:34px;height:34px;background:transparent;border:1px solid var(--gold);border-radius:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-style:italic;font-weight:500;color:var(--gold);font-size:.95rem;flex-shrink:0}
+.sb-mark{width:34px;height:34px;background:transparent;border:1px solid var(--gold);border-radius:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:500;color:var(--gold);font-size:.95rem;flex-shrink:0}
 .sb-title{font-family:var(--serif);font-size:1.2rem;font-weight:500;color:var(--txt);display:block;line-height:1.1}
-.sb-sub{font-size:.6rem;color:var(--dim);letter-spacing:.22em;text-transform:uppercase;font-weight:600;margin-top:3px;display:block}
+.sb-sub{font-size:.6rem;color:var(--dim);letter-spacing:0;font-weight:600;margin-top:3px;display:block}
 .sb-stats{padding:14px 18px;border-bottom:1px solid var(--bdr);display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sb-stat{background:var(--surf2);border-radius:var(--r);padding:10px 12px}
 .sb-stat-v{font-size:1.4rem;font-weight:800;color:var(--gold);line-height:1}
@@ -75,22 +101,22 @@ select.input{cursor:pointer;appearance:none;background-image:url("data:image/svg
 .sb-nav{flex:1;padding:12px}
 .nav-item{display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:var(--r);cursor:pointer;color:var(--muted);font-size:.87rem;font-weight:500;transition:all var(--trans);margin-bottom:2px;user-select:none}
 .nav-item:hover{background:var(--surf2);color:var(--txt)}
-.nav-item.active{background:rgba(201,169,97,.12);color:var(--gold);font-weight:600}
+.nav-item.active{background:rgba(var(--acc-rgb),.12);color:var(--gold);font-weight:600}
 .nav-item svg{width:17px;height:17px;opacity:.7;flex-shrink:0}
 .nav-item.active svg{opacity:1}
 .sb-footer{padding:12px;border-top:1px solid var(--bdr)}
 .coach-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surf2);border-radius:var(--r)}
-.coach-av{width:36px;height:36px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.88rem;color:#0a0a0a;flex-shrink:0}
+.coach-av{width:36px;height:36px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.88rem;color:var(--on-accent);flex-shrink:0}
 .coach-nm{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .coach-role{font-size:.7rem;color:var(--gold)}
 #main{margin-left:260px;flex:1;display:flex;flex-direction:column;min-height:100vh}
-.top-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-bottom:1px solid var(--bdr);background:rgba(10,10,10,.72);backdrop-filter:blur(14px);position:sticky;top:0;z-index:50}
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-bottom:1px solid var(--bdr);background:var(--glass);backdrop-filter:blur(14px);position:sticky;top:0;z-index:50}
 .top-bar h2{font-family:var(--serif);font-size:1.4rem;font-weight:500}
 .page-wrap{padding:26px 28px;flex:1}
 /* ── CLIENT LIST ── */
 .client-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
 .filter-tab{padding:7px 16px;border-radius:20px;border:1px solid var(--bdr);background:transparent;color:var(--muted);font-size:.83rem;font-weight:600;cursor:pointer;transition:all var(--trans)}
-.filter-tab.active{background:rgba(201,169,97,.12);border-color:var(--bdr-g);color:var(--gold)}
+.filter-tab.active{background:rgba(var(--acc-rgb),.12);border-color:var(--bdr-g);color:var(--gold)}
 .search-input{background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--r);padding:8px 14px;color:var(--txt);font-size:.87rem;outline:none;width:220px;transition:border-color var(--trans);font-family:inherit}
 .search-input:focus{border-color:var(--gold)}
 .search-input::placeholder{color:var(--dim)}
@@ -98,34 +124,34 @@ select.input{cursor:pointer;appearance:none;background-image:url("data:image/svg
 .client-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:18px 20px;cursor:pointer;transition:all var(--trans)}
 .client-card:hover{border-color:var(--bdr-g)}
 .cc-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.cc-avatar{width:44px;height:44px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:#0a0a0a;flex-shrink:0}
+.cc-avatar{width:44px;height:44px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:var(--on-accent);flex-shrink:0}
 .cc-name{font-weight:700;font-size:.95rem;margin-bottom:2px}
 .cc-email{font-size:.78rem;color:var(--muted)}
 .cc-stats{display:flex;gap:12px;border-top:1px solid var(--bdr);padding-top:12px}
 .cc-stat{flex:1;text-align:center}
 .cc-stat-v{font-size:.95rem;font-weight:700;color:var(--gold)}
-.cc-stat-l{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.cc-stat-l{font-size:.68rem;color:var(--muted);letter-spacing:0}
 /* ── OVERSIGT: paneler på klient-forsiden (opmærksomhed + aktivitet) ── */
 .ov-panel{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);overflow:hidden;margin-bottom:16px}
 .ov-panel-head{display:flex;align-items:center;gap:9px;padding:13px 18px;border-bottom:1px solid var(--bdr)}
-.ov-h-title{font-size:.78rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--txt)}
+.ov-h-title{font-size:.78rem;font-weight:700;letter-spacing:0;color:var(--txt)}
 .ov-h-count{font-size:.72rem;font-weight:700;color:var(--muted);background:var(--surf3);border-radius:20px;padding:1px 9px;min-width:20px;text-align:center}
-.ov-panel.attention .ov-panel-head{background:rgba(201,169,97,.06)}
+.ov-panel.attention .ov-panel-head{background:rgba(var(--acc-rgb),.06)}
 .ov-h-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0}
 .ov-row{display:flex;align-items:center;gap:12px;padding:11px 18px;cursor:pointer;transition:background var(--trans);border-bottom:1px solid var(--bdr)}
 .ov-row:last-child{border-bottom:none}
 .ov-row:hover{background:var(--surf2)}
-.ov-av{width:34px;height:34px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;color:#0a0a0a;flex-shrink:0}
+.ov-av{width:34px;height:34px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;color:var(--on-accent);flex-shrink:0}
 .ov-row-main{flex:1;min-width:0}
 .ov-row-name{font-size:.88rem;font-weight:600}
 .ov-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
 .ov-chip{font-size:.72rem;font-weight:600;color:var(--muted);background:var(--surf3);border-radius:6px;padding:2px 8px;white-space:nowrap}
-.ov-chip.msg{background:rgba(201,169,97,.14);color:var(--gold)}
-.ov-chip.urgent{background:rgba(224,82,82,.14);color:var(--red)}
+.ov-chip.msg{background:rgba(var(--acc-rgb),.14);color:var(--gold)}
+.ov-chip.urgent{background:rgba(var(--red-rgb),.14);color:var(--red)}
 .ov-row-when{font-size:.73rem;color:var(--dim);flex-shrink:0;white-space:nowrap}
 /* ── CLIENT DETAIL ── */
 .detail-header{background:var(--surf);border-bottom:1px solid var(--bdr);padding:20px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.detail-av{width:52px;height:52px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#0a0a0a;flex-shrink:0}
+.detail-av{width:52px;height:52px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:var(--on-accent);flex-shrink:0}
 .detail-info{flex:1;min-width:0}
 .detail-name{font-size:1.3rem;font-weight:800;margin-bottom:4px}
 .detail-email{font-size:.85rem;color:var(--muted)}
@@ -133,34 +159,34 @@ select.input{cursor:pointer;appearance:none;background-image:url("data:image/svg
 .tabs{display:flex;gap:4px;padding:14px 28px;border-bottom:1px solid var(--bdr);background:var(--surf);overflow-x:auto}
 .tab{padding:8px 18px;border-radius:var(--r);font-size:.87rem;font-weight:600;cursor:pointer;color:var(--muted);transition:all var(--trans);white-space:nowrap}
 .tab:hover{color:var(--txt)}
-.tab.active{background:rgba(201,169,97,.12);color:var(--gold)}
+.tab.active{background:rgba(var(--acc-rgb),.12);color:var(--gold)}
 .tab-content{padding:24px 28px}
 /* ── PROFIL TAB ── */
 .profile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .pf-item{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);padding:12px 14px}
-.pf-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.pf-label{font-size:.7rem;color:var(--muted);letter-spacing:0;margin-bottom:4px}
 .pf-value{font-size:.9rem;font-weight:600}
 /* ── PLAN EDITORS ── */
 .calc-panel{background:var(--gold-xs);border:1px solid var(--bdr-g);border-radius:var(--r2);padding:20px;margin-bottom:20px}
-.calc-panel h3{font-size:.8rem;font-weight:700;color:var(--gold);margin-bottom:14px;text-transform:uppercase;letter-spacing:.16em}
+.calc-panel h3{font-size:.8rem;font-weight:700;color:var(--gold);margin-bottom:14px;letter-spacing:0}
 .calc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:14px}
 .calc-result{background:var(--surf2);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:12px}
 .calc-val{text-align:center}
 .calc-val .v{font-size:1.1rem;font-weight:800;color:var(--gold)}
-.calc-val .l{font-size:.68rem;color:var(--muted);text-transform:uppercase}
+.calc-val .l{font-size:.68rem;color:var(--muted)}
 .plan-targets{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:18px;margin-bottom:20px}
 .plan-targets-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:12px;align-items:end}
 .meal-ed-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);margin-bottom:14px;overflow:hidden}
 .meal-ed-hdr{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--bdr);flex-wrap:wrap;gap:8px}
 .meal-ed-totals{font-size:.78rem;color:var(--muted);flex:1;text-align:right}
 .item-table{width:100%;border-collapse:collapse;font-size:.83rem}
-.item-table th{text-align:left;padding:8px 10px;color:var(--muted);font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--bdr);background:var(--surf2)}
+.item-table th{text-align:left;padding:8px 10px;color:var(--muted);font-size:.72rem;font-weight:600;letter-spacing:0;border-bottom:1px solid var(--bdr);background:var(--surf2)}
 .item-table td{padding:6px 8px;border-bottom:1px solid var(--bdr)}
 .item-table tr:last-child td{border-bottom:none}
 .item-table .input{padding:6px 10px;font-size:.83rem}
 .variant-tabs{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
 .v-tab{padding:5px 12px;border-radius:999px;border:1px solid var(--bdr);background:var(--surf2);color:var(--muted);font-size:.74rem;font-weight:600;cursor:pointer}
-.v-tab.active{background:var(--gold);color:#000;border-color:var(--gold)}
+.v-tab.active{background:var(--gold);color:var(--on-accent);border-color:var(--gold)}
 .variant-block{padding-top:8px}
 .variant-block-hdr{display:flex;align-items:center;gap:8px;padding:8px 16px;flex-wrap:wrap}
 .add-meal-row{display:flex;gap:10px;align-items:center;padding:14px 16px}
@@ -176,22 +202,22 @@ tr[data-ex-id],tr[data-item-id]{cursor:default}
 .msg-action-btn:hover{color:var(--gold)}
 /* ── DATA TAB ── */
 .data-chart-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:20px;margin-bottom:18px}
-.data-chart-card h3{font-size:.83rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:16px}
+.data-chart-card h3{font-size:.83rem;font-weight:700;color:var(--muted);letter-spacing:0;margin-bottom:16px}
 .ci-table{width:100%;border-collapse:collapse;font-size:.84rem}
-.ci-table th{text-align:left;padding:9px 12px;color:var(--muted);font-size:.72rem;font-weight:600;text-transform:uppercase;border-bottom:1px solid var(--bdr)}
+.ci-table th{text-align:left;padding:9px 12px;color:var(--muted);font-size:.72rem;font-weight:600;border-bottom:1px solid var(--bdr)}
 .ci-table td{padding:11px 12px;border-bottom:1px solid var(--bdr)}
 .ci-table tr:last-child td{border-bottom:none}
 /* ── TOAST ── */
 .toast{position:fixed;bottom:22px;right:22px;background:var(--surf2);border:1px solid var(--bdr-g);border-radius:var(--r);padding:12px 18px;font-size:.85rem;z-index:300;box-shadow:0 8px 28px rgba(0,0,0,.5);animation:fadeUp .22s ease;max-width:300px}
-.toast.ok{border-color:rgba(76,175,125,.4);color:var(--green)}
-.toast.err{border-color:rgba(224,82,82,.4);color:var(--red)}
+.toast.ok{border-color:rgba(var(--green-rgb),.4);color:var(--green)}
+.toast.err{border-color:rgba(var(--red-rgb),.4);color:var(--red)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 .fade-in{animation:fadeUp .28s ease}
 .empty-state{text-align:center;padding:44px 20px;color:var(--muted)}
 .empty-state .icon{font-size:2.4rem;margin-bottom:10px}
 .divider{height:1px;background:var(--bdr);margin:18px 0}
 .hamburger{display:none;background:none;border:none;color:var(--txt);cursor:pointer;padding:6px;margin-right:6px}
-.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99;backdrop-filter:blur(2px)}
+.sb-overlay{display:none;position:fixed;inset:0;background:var(--overlay);z-index:99;backdrop-filter:blur(2px)}
 @media(max-width:768px){
   #sidebar{transform:translateX(-100%);transition:transform var(--trans)}
   #sidebar.open{transform:translateX(0)}
@@ -207,15 +233,151 @@ tr[data-ex-id],tr[data-item-id]{cursor:default}
 #ac-drop{position:fixed;z-index:9999;background:var(--surf3);border:1px solid var(--bdr-g);border-radius:var(--r);max-height:240px;overflow-y:auto;box-shadow:0 8px 28px rgba(0,0,0,.7);display:none;min-width:220px}
 .ac-item{padding:8px 12px;cursor:pointer;font-size:.82rem;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ac-item:last-child{border-bottom:none}
-.ac-item:hover{background:rgba(201,169,97,.12);color:var(--gold)}
+.ac-item:hover{background:rgba(var(--acc-rgb),.12);color:var(--gold)}
 .ac-meta{font-size:.72rem;color:var(--muted);flex-shrink:0}
 /* ── MODAL ── */
-.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:600;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-ov{position:fixed;inset:0;background:var(--overlay);z-index:600;display:flex;align-items:center;justify-content:center;padding:20px}
 .modal-box{background:var(--surf);border:1px solid var(--bdr-g);border-radius:var(--r2);padding:28px;width:100%;max-width:660px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.7)}
 .modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
 .modal-title{font-size:1rem;font-weight:800;color:var(--gold)}
-.gen-card{border:1px solid var(--bdr-g);border-radius:var(--r2);padding:18px;background:rgba(201,169,97,.03)}
+.gen-card{border:1px solid var(--bdr-g);border-radius:var(--r2);padding:18px;background:rgba(var(--acc-rgb),.03)}
 .gen-card h4{font-size:.85rem;font-weight:700;margin-bottom:12px;color:var(--gold-l)}
+
+/* =====================================================================
+   APPLE-LAG — ligger sidst, så det overstyrer de ældre regler ovenfor.
+   Kun udseende: ingen klasser/ID'er som JS bruger er omdøbt.
+   ===================================================================== */
+body{font-family:var(--sans);font-size:16px;line-height:1.5;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surf4)}
+::selection{background:var(--gold);color:var(--on-accent)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Typografi */
+.auth-logo h1,.top-bar h2,.sb-title,.detail-name,.modal-title{font-weight:700;letter-spacing:-.022em}
+.top-bar h2{font-size:1.0625rem;font-weight:600;letter-spacing:-.01em}
+.detail-name{font-size:1.5rem}
+.modal-title{font-size:1.25rem;color:var(--txt)}
+.sb-stat-v,.cc-stat-v,.calc-val .v{letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.label,.pf-label,.cc-stat-l,.calc-val .l,.item-table th,.ci-table th,.sb-sub,.auth-logo p{font-size:.8125rem;font-weight:500;color:var(--muted)}
+.item-table th,.ci-table th{font-size:.75rem}
+.ov-h-title,.calc-panel h3,.data-chart-card h3{font-size:1.0625rem;font-weight:600;color:var(--txt)}
+.calc-panel h3{color:var(--gold)}
+.gen-card h4{color:var(--txt);font-size:.9375rem}
+
+/* Kort: hvid flade, store radier, bløde skygger */
+.card,.auth-card,.client-card,.ov-panel,.pf-item,.plan-targets,.meal-ed-card,.day-editor,.data-chart-card,.gen-card{
+  border-color:transparent;box-shadow:var(--sh-card);border-radius:var(--r2)}
+.gen-card{background:var(--surf)}
+.calc-panel{border:none;border-radius:var(--r2);background:rgba(var(--acc-rgb),.08)}
+.pf-item{border-radius:14px}
+.client-card{transition:box-shadow var(--trans),transform var(--trans)}
+.client-card:hover{box-shadow:var(--sh-hover);border-color:transparent;transform:translateY(-1px)}
+.auth-card{border-radius:var(--r3);padding:44px 36px}
+.calc-result,.sb-stat{border-radius:12px}
+
+/* Brand-mærke som app-ikon */
+.auth-logo .mark,.sb-mark{border:none;border-radius:22%;background:var(--gold);color:var(--on-accent);font-weight:700;letter-spacing:-.02em}
+.auth-logo .mark{width:64px;height:64px;box-shadow:0 8px 24px rgba(var(--acc-rgb),.3)}
+.coach-av,.cc-avatar,.ov-av,.detail-av{color:var(--on-accent)}
+
+/* Knapper */
+.btn{min-height:44px;border-radius:var(--r);font-size:.9375rem;font-weight:600;letter-spacing:-.01em;padding:11px 18px;
+  transition:background var(--trans),color var(--trans),filter var(--trans),transform .12s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn-gold{color:var(--on-accent)}
+.btn-gold:not(:disabled):hover{background:var(--gold);filter:brightness(1.07)}
+.btn-outline{background:rgba(var(--acc-rgb),.12);border-color:transparent;color:var(--gold)}
+.btn-outline:hover{background:rgba(var(--acc-rgb),.18);border-color:transparent}
+.btn-ghost{color:var(--gold)}
+.btn-ghost:hover{color:var(--gold);background:rgba(var(--acc-rgb),.08)}
+.btn-danger{border:none;background:rgba(var(--red-rgb),.12)}
+.btn-success{border:none;background:rgba(var(--green-rgb),.12)}
+.btn-sm{min-height:36px;padding:7px 13px;font-size:.8125rem;border-radius:10px}
+.btn-lg{min-height:52px;padding:14px 26px;font-size:1.0625rem;border-radius:14px}
+
+/* Formularer: udfyldte felter i iOS-stil */
+.input,.search-input{background:var(--surf2);border:1px solid transparent;border-radius:var(--r);min-height:44px;font-size:.9375rem}
+.input:focus,.search-input:focus{background:var(--surf);border-color:var(--gold);box-shadow:0 0 0 4px rgba(var(--acc-rgb),.15)}
+.item-table .input{min-height:36px;border-radius:9px}
+.label{padding-left:4px}
+.search-input{border-radius:999px;padding-left:16px}
+.msg-err{border:none;border-radius:12px}
+
+/* Piller, filtre og faner */
+.badge{border:none}
+.filter-tab,.v-tab{border:none;background:var(--surf2);color:var(--txt);font-weight:500;min-height:36px}
+.filter-tab.active,.v-tab.active{background:var(--gold);color:var(--on-accent)}
+.tabs{background:var(--bg);border-bottom:1px solid var(--bdr);gap:6px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border-radius:999px;color:var(--txt);font-weight:500;min-height:36px;display:flex;align-items:center}
+.tab:hover{background:rgba(var(--fg-rgb),.05);color:var(--txt)}
+.tab.active{background:var(--gold);color:var(--on-accent)}
+.tab.active #coach-msg-badge{background:var(--on-accent)!important;color:var(--gold)!important}
+.ov-chip{border-radius:999px;background:var(--surf2)}
+
+/* Sidebar (desktop) */
+#sidebar{background:var(--bg);border-right:1px solid var(--bdr)}
+.sb-logo,.sb-stats{border-bottom:none}
+.sb-footer{border-top:none}
+.sb-stat,.coach-chip{background:var(--surf);box-shadow:var(--sh-card)}
+.coach-chip{border-radius:14px}
+.coach-role{color:var(--muted)}
+.nav-item{border-radius:10px;font-size:.9375rem;color:var(--txt);min-height:44px}
+.nav-item svg{opacity:.9;color:var(--gold)}
+.nav-item:hover{background:rgba(var(--fg-rgb),.05);color:var(--txt)}
+.nav-item.active{background:rgba(var(--acc-rgb),.14);color:var(--gold)}
+
+/* Topbar og klient-header: frostet glas / rolig flade */
+.top-bar{background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--bdr)}
+.detail-header{background:var(--bg);border-bottom:none}
+#main{min-width:0}
+
+/* Lister og tabeller */
+.ov-panel-head,.ov-row,.cc-stats,.item-table td,.item-table th,.ci-table td,.ci-table th,.meal-ed-hdr,.day-ed-hdr{border-color:var(--bdr)}
+.ov-panel.attention .ov-panel-head{background:rgba(var(--acc-rgb),.08)}
+.item-table th{background:transparent}
+.ov-row{min-height:56px}
+
+/* Modal, toast, autocomplete */
+.modal-ov{background:var(--overlay);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.modal-box{border:none;border-radius:var(--r3);box-shadow:var(--sh);animation:popIn .32s var(--ease)}
+.toast{background:var(--surf);border:none;border-radius:14px;box-shadow:var(--sh);font-weight:500}
+#ac-drop{background:var(--surf);border:none;border-radius:12px;box-shadow:var(--sh)}
+.ac-item{min-height:40px}
+.sb-overlay{background:var(--overlay)}
+
+/* Bundnavigation (mobil) — spejler sidebarens punkter */
+#bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:110;
+  height:calc(64px + env(safe-area-inset-bottom));padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--bdr)}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:44px;
+  background:none;border:none;color:var(--muted);font:500 .6875rem/1 var(--sans);cursor:pointer;touch-action:manipulation;transition:color var(--trans),transform .12s var(--ease)}
+.bn-item svg{width:24px;height:24px}
+.bn-item.active{color:var(--gold)}
+.bn-item:active{transform:scale(.92)}
+
+/* Blide overgange */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.fade-in{animation:fadeUp .35s var(--ease)}
+#pg-clients:not(.hidden),#pg-client:not(.hidden),#pg-foods:not(.hidden),#pg-exercises:not(.hidden),#pg-supplements:not(.hidden),#pg-leads:not(.hidden){animation:fadeUp .35s var(--ease)}
+
+@media(max-width:768px){
+  #sidebar{transition:transform .35s cubic-bezier(.32,.72,0,1)}
+  #bottom-nav{display:flex}
+  #main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .top-bar{padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+  .tabs,.tab-content{padding-left:16px;padding-right:16px}
+  .toast{left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));max-width:none;text-align:center}
+  .auth-card{padding:32px 22px}
+  .clients-grid{grid-template-columns:1fr}
+  .search-input{width:100%}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
@@ -311,6 +473,26 @@ tr[data-ex-id],tr[data-item-id]{cursor:default}
     </div>
   </div>
 
+
+  <!-- Bundnavigation (mobil) — spejler sidebarens punkter -->
+  <nav id="bottom-nav" aria-label="Hovedmenu">
+    <button class="bn-item" data-for="nav-clients" onclick="showClientList()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg><span>Klienter</span></button>
+    <button class="bn-item" data-for="nav-foods" onclick="showBankPage('foods')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg><span>Mad</span></button>
+    <button class="bn-item" data-for="nav-exercises" onclick="showBankPage('exercises')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5l11 11"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 2l4 4-3 3-4-4z"/><path d="M2 18l4 4 3-3-4-4z"/><path d="M8 14l-3.5 3.5"/><path d="M17.5 3.5L14 7"/></svg><span>Øvelser</span></button>
+    <button class="bn-item" data-for="nav-supplements" onclick="showBankPage('supplements')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.5 20.5L3.5 13.5a4.95 4.95 0 117-7l7 7a4.95 4.95 0 11-7 7z"/><path d="M8.5 8.5l7 7"/></svg><span>Tilskud</span></button>
+    <button class="bn-item" data-for="nav-leads" onclick="showLeadsPage()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Leads</span></button>
+  </nav>
+  <script>
+  // Kun UI: hold bundnavigationens aktive punkt i sync med sidebarens .active
+  (function () {
+    const sync = () => document.querySelectorAll('#bottom-nav .bn-item').forEach(b =>
+      b.classList.toggle('active', !!document.getElementById(b.dataset.for)?.classList.contains('active')));
+    const nav = document.querySelector('#sidebar .sb-nav');
+    if (nav) new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    sync();
+  })();
+  </script>
+  
   <!-- Main -->
   <div id="main">
     <!-- Top bar -->
@@ -323,9 +505,9 @@ tr[data-ex-id],tr[data-item-id]{cursor:default}
       </div>
       <div style="display:flex;align-items:center;gap:10px">
         <button class="btn btn-outline btn-sm" onclick="openAutomationModal()" title="Automatiske påmindelser">⚙️ Automatik</button>
-        <div style="display:flex;align-items:center;gap:7px;background:rgba(201,169,97,.08);border:1px solid rgba(201,169,97,.2);border-radius:20px;padding:5px 13px">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#c9a961" stroke-width="2" style="flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span style="font-size:.8rem;color:var(--gold);font-weight:600;letter-spacing:.2px" id="top-date"></span>
+        <div style="display:flex;align-items:center;gap:7px;background:rgba(var(--acc-rgb),.08);border:1px solid rgba(var(--acc-rgb),.2);border-radius:20px;padding:5px 13px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;color:var(--gold)"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span style="font-size:.8rem;color:var(--gold);font-weight:600;letter-spacing:0" id="top-date"></span>
         </div>
       </div>
     </div>
@@ -374,7 +556,7 @@ tr[data-ex-id],tr[data-item-id]{cursor:default}
           <button class="btn btn-success btn-sm hidden" id="btn-approve" onclick="approveClient()">✓ Godkend klient</button>
           <button class="btn btn-danger btn-sm hidden" id="btn-deactivate" onclick="deactivateClient()">Deaktiver</button>
           <button class="btn btn-outline btn-sm" onclick="sendPushReminder()">🔔 Send påmindelse</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteClient()" style="background:rgba(220,53,69,.15);border-color:rgba(220,53,69,.4)">🗑 Slet klient</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteClient()" style="background:rgba(var(--red-rgb),.15);border-color:rgba(var(--red-rgb),.4)">🗑 Slet klient</button>
         </div>
       </div>
       <div class="tabs">
@@ -383,7 +565,7 @@ tr[data-ex-id],tr[data-item-id]{cursor:default}
         <div class="tab" onclick="switchTab('traening',this)">💪 Træning</div>
         <div class="tab" onclick="switchTab('tilskud',this)">💊 Tilskud</div>
         <div class="tab" onclick="switchTab('data',this)">📊 Data</div>
-        <div class="tab" onclick="switchTab('beskeder',this)" id="tab-btn-beskeder">💬 Beskeder <span id="coach-msg-badge" class="hidden" style="background:var(--gold);color:#0a0a0a;border-radius:10px;font-size:.6rem;font-weight:800;padding:1px 6px;margin-left:4px"></span></div>
+        <div class="tab" onclick="switchTab('beskeder',this)" id="tab-btn-beskeder">💬 Beskeder <span id="coach-msg-badge" class="hidden" style="background:var(--gold);color:var(--on-accent);border-radius:10px;font-size:.6rem;font-weight:800;padding:1px 6px;margin-left:4px"></span></div>
         <div class="tab" onclick="switchTab('fotos',this)">📸 Fotos</div>
       </div>
       <div class="tab-content">
@@ -562,6 +744,18 @@ const COACH_EMAIL = 'hamzaelouaz@gmail.com';
 const SUPA_URL = 'https://rtcayuwapitueckgprzc.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ0Y2F5dXdhcGl0dWVja2dwcnpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0NzA2MzAsImV4cCI6MjA5MzA0NjYzMH0.uwMOD1w3uvQFGLCTpB8kkGPxM1z1pRvzF2VEANr3VME';
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+// Tema-farver til Chart.js (canvas kan ikke bruge CSS-variabler direkte) — læses fra :root, så graferne følger lys/mørk tilstand
+function TC() {
+  const cs = getComputedStyle(document.documentElement);
+  const v = n => cs.getPropertyValue(n).trim();
+  const rgb = v('--acc-rgb');
+  return {
+    acc: v('--gold'), accSoft: `rgba(${rgb},0.12)`, tipBdr: `rgba(${rgb},.3)`,
+    tipBg: v('--surf'), tipTxt: v('--txt'), tipSub: v('--muted'),
+    grid: `rgba(${v('--fg-rgb')},0.06)`, tick: v('--muted')
+  };
+}
 
 // Advar før lukning/genindlæsning af fanen, hvis der er ugemte ændringer i en klients plan
 window.addEventListener('beforeunload', e => {
@@ -1680,7 +1874,7 @@ function renderClientList() {
       <div class="client-card" onclick="openClient('${c.id}')">
         <div class="cc-top">
           <div class="cc-avatar" style="position:relative">${initials}
-            ${unreadByClient[c.id] ? `<span style="position:absolute;top:-4px;right:-4px;background:var(--gold);color:#0a0a0a;border-radius:10px;min-width:16px;height:16px;font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--surf)">${unreadByClient[c.id]}</span>` : ''}
+            ${unreadByClient[c.id] ? `<span style="position:absolute;top:-4px;right:-4px;background:var(--gold);color:var(--on-accent);border-radius:10px;min-width:16px;height:16px;font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--surf)">${unreadByClient[c.id]}</span>` : ''}
           </div>
           <div style="flex:1;min-width:0">
             <div class="cc-name">${escHtml(name)}</div>
@@ -2105,10 +2299,10 @@ function renderProfilTab() {
   const goalColor = m.goal === 'cut' ? 'var(--red)' : m.goal === 'bulk' ? 'var(--blue)' : 'var(--green)';
   const goalLabel = m.goal === 'cut' ? 'Vægttab' : m.goal === 'bulk' ? 'Muskelmasse' : 'Vedligeholdelse';
   document.getElementById('tab-profil').innerHTML = `
-    ${notCompleted ? `<div style="background:rgba(91,141,238,.08);border:1px solid rgba(91,141,238,.25);border-radius:var(--r);padding:11px 15px;margin-bottom:16px;font-size:.85rem;color:var(--blue)">
+    ${notCompleted ? `<div style="background:rgba(var(--blue-rgb),.08);border:1px solid rgba(var(--blue-rgb),.25);border-radius:var(--r);padding:11px 15px;margin-bottom:16px;font-size:.85rem;color:var(--blue)">
       ℹ️ Klienten har ikke afsluttet opstartsskemaet endnu.</div>` : ''}
     <div style="background:var(--gold-xs);border:1px solid var(--bdr-g);border-radius:var(--r2);padding:22px 24px;margin-bottom:18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
-      <div style="width:58px;height:58px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem;color:#0a0a0a;flex-shrink:0">${initials}</div>
+      <div style="width:58px;height:58px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem;color:var(--on-accent);flex-shrink:0">${initials}</div>
       <div style="flex:1;min-width:0">
         <div style="font-size:1.2rem;font-weight:800;margin-bottom:3px">${escHtml(d.full_name || currentClient?.full_name || '—')}</div>
         <div style="font-size:.83rem;color:var(--muted)">${escHtml(currentClient?.email || '—')}</div>
@@ -2116,30 +2310,30 @@ function renderProfilTab() {
       <div style="display:flex;gap:16px;flex-wrap:wrap">
         <div style="text-align:center">
           <div id="intake-weight-display" style="font-size:1.2rem;font-weight:800;color:var(--gold)">${d.weight ? d.weight + ' kg' : '—'}</div>
-          <div style="font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Vægt</div>
+          <div style="font-size:.68rem;color:var(--muted);letter-spacing:0">Vægt</div>
           <button class="btn btn-ghost btn-sm" onclick="editIntakeWeight()" style="font-size:.7rem;padding:2px 8px;margin-top:2px;color:var(--dim)">Ret</button>
         </div>
         <div style="text-align:center">
           <div style="font-size:1.2rem;font-weight:800;color:var(--gold)">${d.height ? d.height + ' cm' : '—'}</div>
-          <div style="font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Højde</div>
+          <div style="font-size:.68rem;color:var(--muted);letter-spacing:0">Højde</div>
         </div>
         <div style="text-align:center">
           <div style="font-size:1.2rem;font-weight:800;color:var(--gold)">${m.cal} kcal</div>
-          <div style="font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Mål</div>
+          <div style="font-size:.68rem;color:var(--muted);letter-spacing:0">Mål</div>
         </div>
         <div style="text-align:center">
           <div style="font-size:1.2rem;font-weight:800;color:${goalColor}">${goalLabel}</div>
-          <div style="font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Måltype</div>
+          <div style="font-size:.68rem;color:var(--muted);letter-spacing:0">Måltype</div>
         </div>
         <div style="text-align:center">
           <div style="font-size:1.2rem;font-weight:800;color:var(--gold)">${d.years_training != null ? d.years_training + ' år' : '—'}</div>
-          <div style="font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Erfaring</div>
+          <div style="font-size:.68rem;color:var(--muted);letter-spacing:0">Erfaring</div>
         </div>
       </div>
     </div>
     <div class="card" style="margin-bottom:18px;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
       <div>
-        <div style="font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Betaling</div>
+        <div style="font-size:.68rem;color:var(--muted);letter-spacing:0;margin-bottom:4px">Betaling</div>
         <select class="input" id="pay-status-sel" style="width:auto" onchange="updatePaymentField('payment_status', this.value)">
           <option value="ingen_abonnement">Intet abonnement</option>
           <option value="aktiv">Aktiv</option>
@@ -2148,11 +2342,11 @@ function renderProfilTab() {
         </select>
       </div>
       <div>
-        <div style="font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Pris/måned (kr.)</div>
+        <div style="font-size:.68rem;color:var(--muted);letter-spacing:0;margin-bottom:4px">Pris/måned (kr.)</div>
         <input class="input" type="number" id="pay-price-inp" style="width:110px" value="${currentClient.monthly_price ?? ''}" onchange="updatePaymentField('monthly_price', this.value === '' ? null : +this.value)">
       </div>
       <div>
-        <div style="font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Næste betaling</div>
+        <div style="font-size:.68rem;color:var(--muted);letter-spacing:0;margin-bottom:4px">Næste betaling</div>
         <input class="input" type="date" id="pay-date-inp" style="width:150px" value="${currentClient.next_payment_date || ''}" onchange="updatePaymentField('next_payment_date', this.value || null)">
       </div>
     </div>
@@ -2234,7 +2428,7 @@ async function loadFineBox(uid) {
 
   box.innerHTML = `
     <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:${fb.enabled ? '14px' : '0'}">
-      <div style="width:42px;height:42px;border-radius:12px;background:rgba(220,53,69,.14);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.3rem">💰</div>
+      <div style="width:42px;height:42px;border-radius:12px;background:rgba(var(--red-rgb),.14);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.3rem">💰</div>
       <div style="flex:1;min-width:160px">
         <div style="font-weight:700;font-size:.95rem">Bødekasse</div>
         <div style="font-size:.8rem;color:var(--muted)">${fb.enabled
@@ -2249,7 +2443,7 @@ async function loadFineBox(uid) {
     ${fb.enabled ? `
       <div style="display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px">
         <div>
-          <div style="font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Sats (kr./dag)</div>
+          <div style="font-size:.68rem;color:var(--muted);letter-spacing:0;margin-bottom:4px">Sats (kr./dag)</div>
           <input class="input" type="number" id="fb-rate" style="width:100px" value="${fb.daily_rate}" onchange="saveFineRate('${uid}', this.value)">
         </div>
         <div style="margin-left:auto;text-align:right">
@@ -2360,7 +2554,7 @@ function renderKostplanTab() {
 
     <!-- Plan targets -->
     <div class="plan-targets">
-      <div style="font-size:.83rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px">Planmål</div>
+      <div style="font-size:.83rem;font-weight:700;color:var(--muted);letter-spacing:0;margin-bottom:12px">Planmål</div>
       <div class="plan-targets-grid">
         <div class="form-group" style="margin:0"><label class="label">Plan navn</label><input class="input" id="dp-name" value="${escHtml(dp.plan_name)}"></div>
         <div class="form-group" style="margin:0"><label class="label">Kalorier</label><input class="input" type="number" id="dp-kcal" value="${dp.calories}" oninput="refreshPlanSummary()"></div>
@@ -2371,7 +2565,7 @@ function renderKostplanTab() {
     </div>
 
     <!-- Live makro-overblik: planens samlede måltider vs. planmål -->
-    <div id="plan-summary" style="position:sticky;top:8px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:10px 8px;margin-bottom:14px;box-shadow:0 4px 16px rgba(0,0,0,.25)"></div>
+    <div id="plan-summary" style="position:sticky;top:8px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:10px 8px;margin-bottom:14px;box-shadow:var(--sh-card)"></div>
 
     <!-- Meal editor -->
     <div id="diet-editor"></div>
@@ -2382,7 +2576,7 @@ function renderKostplanTab() {
       <button class="btn btn-outline" onclick="openCopyPlan('diet')" style="margin-left:auto">📋 Kopiér fra klient...</button>
       <button class="btn btn-outline" onclick="openGenerator()">✨ Generer plan</button>
     </div>
-    <div id="diet-save-err" style="display:none;margin-top:8px;padding:10px 14px;background:rgba(220,50,50,.12);border:1px solid var(--red);border-radius:var(--r);color:var(--red);font-size:.82rem;line-height:1.5"></div>`;
+    <div id="diet-save-err" style="display:none;margin-top:8px;padding:10px 14px;background:rgba(var(--red-rgb),.12);border:1px solid var(--red);border-radius:var(--r);color:var(--red);font-size:.82rem;line-height:1.5"></div>`;
 
   renderDietEditor();
   setSavedIndicator('diet-saved-at', lastSaved.diet);
@@ -2508,7 +2702,7 @@ function planSummaryCell(label, val, target, unit, tol) {
   const sign = diff > 0 ? '+' : '';
   const diffTxt = target > 0 ? `${sign}${diff} ${unit} vs. mål` : 'intet mål sat';
   return `<div style="flex:1;min-width:104px;text-align:center;padding:6px 4px">
-    <div style="font-size:.58rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:700;margin-bottom:4px">${label}</div>
+    <div style="font-size:.58rem;letter-spacing:0;color:var(--muted);font-weight:700;margin-bottom:4px">${label}</div>
     <div style="font-family:var(--serif);font-size:1.2rem;font-weight:600;color:var(--gold);line-height:1">${val}<span style="font-size:.68rem;color:var(--muted);font-family:inherit"> / ${target || 0}${unit}</span></div>
     <div style="font-size:.68rem;font-weight:600;color:var(--muted);margin-top:3px">${diffTxt}</div>
   </div>`;
@@ -2771,7 +2965,7 @@ function renderTilskudTab() {
     <div class="card" style="margin-bottom:16px">
       <div style="font-size:.9rem;font-weight:700;margin-bottom:6px">💊 Kosttilskud til ${escHtml(navn)}</div>
       <p style="color:var(--muted);font-size:.82rem;line-height:1.5;margin-bottom:14px">Tilføj de tilskud klienten skal tage. Brug hurtig-knapperne til de mest almindelige, eller tilføj dine egne. Klienten ser listen under sin "Kosttilskud"-fane.</p>
-      <div style="font-size:.62rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:700;margin-bottom:8px">Hurtig-tilføj fra bank</div>
+      <div style="font-size:.62rem;letter-spacing:0;color:var(--muted);font-weight:700;margin-bottom:8px">Hurtig-tilføj fra bank</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
         ${allSupps().map((s,i)=>`<button class="btn btn-outline btn-sm" onclick="addStdSupp(${i})">+ ${escHtml(s.name)}</button>`).join('')}
       </div>
@@ -2782,7 +2976,7 @@ function renderTilskudTab() {
       <button class="btn btn-gold" onclick="saveSupplements()">💾 Gem tilskud</button>
       <span id="tilskud-saved-at" style="font-size:.76rem;color:var(--muted)"></span>
     </div>
-    <div id="tilskud-save-err" style="display:none;margin-top:8px;padding:10px 14px;background:rgba(220,50,50,.12);border:1px solid var(--red);border-radius:var(--r);color:var(--red);font-size:.82rem;line-height:1.5"></div>`;
+    <div id="tilskud-save-err" style="display:none;margin-top:8px;padding:10px 14px;background:rgba(var(--red-rgb),.12);border:1px solid var(--red);border-radius:var(--r);color:var(--red);font-size:.82rem;line-height:1.5"></div>`;
   renderSuppEditor();
   setSavedIndicator('tilskud-saved-at', lastSaved.tilskud);
 }
@@ -2943,7 +3137,7 @@ function renderTræningTab() {
       <button class="btn btn-outline" onclick="openCopyPlan('workout')" style="margin-left:auto">📋 Kopiér fra klient...</button>
       <button class="btn btn-outline" onclick="openGenerator()">✨ Generer plan</button>
     </div>
-    <div id="workout-save-err" style="display:none;margin-top:8px;padding:10px 14px;background:rgba(220,50,50,.12);border:1px solid var(--red);border-radius:var(--r);color:var(--red);font-size:.82rem;line-height:1.5"></div>`;
+    <div id="workout-save-err" style="display:none;margin-top:8px;padding:10px 14px;background:rgba(var(--red-rgb),.12);border:1px solid var(--red);border-radius:var(--r);color:var(--red);font-size:.82rem;line-height:1.5"></div>`;
   renderWorkoutEditor();
   setSavedIndicator('wp-saved-at', lastSaved.workout);
 }
@@ -3191,8 +3385,8 @@ function renderDataTab() {
   const compColor = plannedCount === 0 ? 'var(--muted)' : thisWeekDone >= plannedCount ? 'var(--green)' : thisWeekDone >= Math.ceil(plannedCount / 2) ? 'var(--gold)' : 'var(--red)';
 
   document.getElementById('tab-data').innerHTML = `
-    <div class="card" style="margin-bottom:18px;background:rgba(${thisWeekDone>=plannedCount?'127,169,139':'201,169,97'},.06);border-color:var(--bdr-g)">
-      <h3 style="font-size:.83rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px">Træning denne uge</h3>
+    <div class="card" style="margin-bottom:18px;background:rgba(${thisWeekDone>=plannedCount?'var(--green-rgb)':'var(--acc-rgb)'},.06);border-color:var(--bdr-g)">
+      <h3 style="font-size:.83rem;font-weight:700;color:var(--muted);letter-spacing:0;margin-bottom:14px">Træning denne uge</h3>
       <div style="display:flex;align-items:center;gap:16px;margin-bottom:${compWeeks.length?'16px':'0'}">
         <div style="font-size:2.4rem;font-weight:800;color:${compColor};line-height:1">${thisWeekDone}<span style="font-size:1.1rem;color:var(--muted)">/${plannedCount||'?'}</span></div>
         <div>
@@ -3201,7 +3395,7 @@ function renderDataTab() {
         </div>
       </div>
       ${compWeeks.length ? `
-        <div style="font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Historik</div>
+        <div style="font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:0;margin-bottom:8px">Historik</div>
         <div style="display:flex;flex-direction:column;gap:6px">
           ${compWeeks.map(w => {
             const pct = plannedCount > 0 ? Math.round(w.days.length / plannedCount * 100) : null;
@@ -3217,7 +3411,7 @@ function renderDataTab() {
     </div>
     ${daWeeks.length ? `
     <div class="card" style="margin-bottom:18px">
-      <h3 style="font-size:.83rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px">🍽️ Kostefterlevelse</h3>
+      <h3 style="font-size:.83rem;font-weight:700;color:var(--muted);letter-spacing:0;margin-bottom:14px">🍽️ Kostefterlevelse</h3>
       <div style="display:flex;flex-direction:column;gap:6px">
         ${daWeeks.map(w => `
           <div style="display:flex;align-items:center;gap:14px;font-size:.82rem">
@@ -3230,7 +3424,7 @@ function renderDataTab() {
     </div>` : ''}
     ${exercisesWithData.length ? `
     <div class="card" style="margin-bottom:18px">
-      <h3 style="font-size:.83rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px">💪 Styrkefremgang</h3>
+      <h3 style="font-size:.83rem;font-weight:700;color:var(--muted);letter-spacing:0;margin-bottom:14px">💪 Styrkefremgang</h3>
       <div style="overflow-x:auto">
         <table class="ci-table">
           <thead><tr><th>Øvelse</th>${(() => {
@@ -3270,7 +3464,7 @@ function renderDataTab() {
       });
       const sessions = Object.values(sessMap).sort((a,b) => b.ts.localeCompare(a.ts)).slice(0,10);
       return `<div class="card" style="margin-bottom:18px">
-        <h3 style="font-size:.83rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:16px">🏋️ Træningslogger</h3>
+        <h3 style="font-size:.83rem;font-weight:700;color:var(--muted);letter-spacing:0;margin-bottom:16px">🏋️ Træningslogger</h3>
         <div style="display:flex;flex-direction:column;gap:14px">
           ${sessions.map(s => {
             const exEntries = Object.entries(s.exercises);
@@ -3303,7 +3497,7 @@ function renderDataTab() {
       ${wlMerged.filter(w=>w.weight).length ? '<canvas id="client-weight-chart" height="90"></canvas>' : '<p style="color:var(--muted);font-size:.87rem">Ingen vejninger logget endnu.</p>'}
     </div>
     <div class="card" style="margin-bottom:18px">
-      <h3 style="font-size:.83rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px">Daglig log</h3>
+      <h3 style="font-size:.83rem;font-weight:700;color:var(--muted);letter-spacing:0;margin-bottom:14px">Daglig log</h3>
       ${wlMerged.length ? `
         <table class="ci-table">
           <thead><tr><th>Dato</th><th>Vægt</th><th>Skridt</th><th>Søvn</th><th>Note</th><th></th></tr></thead>
@@ -3324,7 +3518,7 @@ function renderDataTab() {
         </table>` : '<p style="color:var(--muted);font-size:.87rem">Ingen logs endnu.</p>'}
     </div>
     <div class="card">
-      <h3 style="font-size:.83rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px">Check-in historik</h3>
+      <h3 style="font-size:.83rem;font-weight:700;color:var(--muted);letter-spacing:0;margin-bottom:14px">Check-in historik</h3>
       ${ciMerged.length ? `
         <table class="ci-table">
           <thead><tr><th>Uge</th><th>Vægt</th><th>Energi</th><th>Søvn</th><th>Humør</th><th>Bemærkninger</th></tr></thead>
@@ -3354,16 +3548,16 @@ function renderDataTab() {
         labels: sorted.map(w => new Date(w.date).toLocaleDateString('da-DK',{day:'numeric',month:'short'})),
         datasets: [{
           data: sorted.map(w => w.weight),
-          borderColor: '#c9a961', backgroundColor: 'rgba(201,169,97,0.07)',
-          borderWidth: 2.5, pointBackgroundColor: '#c9a961', pointRadius: 5, tension: 0.4, fill: true
+          borderColor: TC().acc, backgroundColor: TC().accSoft,
+          borderWidth: 2.5, pointBackgroundColor: TC().acc, pointRadius: 5, tension: 0.4, fill: true
         }]
       },
       options: {
         responsive: true,
-        plugins: { legend: { display: false }, tooltip: { backgroundColor:'#1a1a1a', borderColor:'rgba(201,169,97,.3)', borderWidth:1, titleColor:'#f0f0f0', bodyColor:'#888', callbacks:{ label: c => ` ${c.parsed.y} kg` } } },
+        plugins: { legend: { display: false }, tooltip: { backgroundColor:TC().tipBg, borderColor:TC().tipBdr, borderWidth:1, titleColor:TC().tipTxt, bodyColor:TC().tipSub, callbacks:{ label: c => ` ${c.parsed.y} kg` } } },
         scales: {
-          x: { grid: { color:'rgba(255,255,255,0.04)' }, ticks: { color:'#777', font:{size:11} } },
-          y: { grid: { color:'rgba(255,255,255,0.04)' }, ticks: { color:'#777', font:{size:11}, callback: v => v+' kg' } }
+          x: { grid: { color:TC().grid }, ticks: { color:TC().tick, font:{size:11} } },
+          y: { grid: { color:TC().grid }, ticks: { color:TC().tick, font:{size:11}, callback: v => v+' kg' } }
         }
       }
     });
@@ -3591,7 +3785,7 @@ function openGenerator() {
   ].filter(Boolean).join('. ');
   document.getElementById('gen-body').innerHTML = `
     <div style="background:var(--surf2);border-radius:var(--r);padding:13px 15px;margin-bottom:16px;font-size:.86rem;line-height:1.8">
-      <div style="color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Klientdata</div>
+      <div style="color:var(--muted);font-size:.72rem;letter-spacing:0;margin-bottom:4px">Klientdata</div>
       <div>Mål: <strong>${escHtml(goalLabel)}</strong> &nbsp;|&nbsp; Erfaring: <strong>${d.years_training||'?'} år</strong></div>
       <div>TDEE: <strong>${m.tdee} kcal</strong> → Mål: <strong style="color:var(--gold)">${m.cal} kcal</strong> &nbsp;|&nbsp; P: ${m.pro}g · KH: ${m.carb}g · F: ${m.fat}g</div>
     </div>
@@ -3599,7 +3793,7 @@ function openGenerator() {
     <div style="background:var(--gold-xs);border:1px solid var(--bdr-g);border-radius:var(--r2);padding:18px;margin-bottom:14px">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
         <span style="font-size:.9rem;font-weight:700;color:var(--gold)">✨ Claude AI Generator</span>
-        <span style="font-size:.72rem;color:var(--green);background:rgba(76,175,125,.12);border:1px solid rgba(76,175,125,.25);border-radius:10px;padding:1px 8px">Anbefalet</span>
+        <span style="font-size:.72rem;color:var(--green);background:rgba(var(--green-rgb),.12);border:1px solid rgba(var(--green-rgb),.25);border-radius:10px;padding:1px 8px">Anbefalet</span>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
         <div class="form-group" style="margin:0">
@@ -4044,11 +4238,11 @@ function renderMealOptionUI() {
     </div>
     ${slots.map((s, si) => `
       <div style="margin-bottom:18px">
-        <div style="font-size:.78rem;font-weight:700;color:var(--gold-l);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">${escHtml(s.slot)} · ${s.time}</div>
+        <div style="font-size:.78rem;font-weight:700;color:var(--gold-l);margin-bottom:8px;letter-spacing:0">${escHtml(s.slot)} · ${s.time}</div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
           ${s.options.map((o, oi) => {
             const isSel = sel[si] === oi;
-            return `<div onclick="selectMealOpt(${si},${oi})" style="cursor:pointer;border:2px solid ${isSel ? 'var(--gold)' : 'var(--bdr)'};border-radius:var(--r2);padding:12px;background:${isSel ? 'rgba(201,169,97,.08)' : 'var(--surf2)'};transition:all .2s">
+            return `<div onclick="selectMealOpt(${si},${oi})" style="cursor:pointer;border:2px solid ${isSel ? 'var(--gold)' : 'var(--bdr)'};border-radius:var(--r2);padding:12px;background:${isSel ? 'rgba(var(--acc-rgb),.08)' : 'var(--surf2)'};transition:all .2s">
               <div style="font-size:.78rem;font-weight:700;margin-bottom:5px;line-height:1.3">${escHtml(o.name)}</div>
               <div style="font-size:.7rem;color:var(--muted);margin-bottom:6px;line-height:1.4">${o.items.map(i => escHtml(i.name)+' '+i.gram+'g').join(' · ')}</div>
               <div style="font-size:.73rem;display:flex;gap:6px;flex-wrap:wrap">
@@ -4354,7 +4548,7 @@ function buildMsgNode(m) {
   wrap.innerHTML = `
     <div style="font-size:.7rem;color:var(--muted);font-weight:600;margin-bottom:3px">${isCoach ? 'Hamza El' : clientName}</div>
     <div class="msg-bubble" style="padding:11px 15px;border-radius:16px;${isCoach
-      ? 'background:var(--gold);color:#0a0a0a;border-bottom-right-radius:4px'
+      ? 'background:var(--gold);color:var(--on-accent);border-bottom-right-radius:4px'
       : 'background:var(--surf3);border:1px solid var(--bdr);color:var(--txt);border-bottom-left-radius:4px'
     };font-size:.88rem;line-height:1.6;word-break:break-word">${escHtml(m.content)}</div>
     <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
